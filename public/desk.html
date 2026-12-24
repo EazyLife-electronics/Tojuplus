@@ -13,7 +13,7 @@ dialog{border:0;border-radius:18px;padding:18px;width:min(88vw,420px);white-spac
 <div class="row"><button id="add">Read</button><button id="csv">Export CSV</button><button id="bak">Backup</button><label>Restore <input type="file" id="res" accept=".json"></label></div></details>
 <button id="paste">📋 Paste customer message</button>
 <dialog id="pop"><div id="what"></div><div class="row"><button class="p" id="yes">Save enquiry</button><button id="no">Ignore</button></div></dialog>
-<script src="tpcode.js"></script>
+
 <script>
 const KEY='tp_desk',S=['New','Confirmed','In progress','Done','Cancelled'],HR={Morning:'09:00',Afternoon:'13:00',Evening:'17:00'};
 let L=[],tab='Action',pending,ignored='';try{L=JSON.parse(localStorage.getItem(KEY))||[]}catch{}
@@ -25,16 +25,15 @@ const fix=r=>{if(r.on===undefined){r.on=((r.when||'').match(/\d{4}-\d\d-\d\d/)||
 const live=r=>!['Done','Cancelled'].includes(r.status);
 const late=r=>live(r)&&r.status!=='In progress'&&r.on&&new Date(r.on+'T'+(r.at||'23:59'))<new Date();
 const TABS={Action:r=>live(r)&&(r.status==='New'||!r.on||late(r)),Today:r=>live(r)&&r.on===day(0),Tomorrow:r=>live(r)&&r.on===day(1),Upcoming:r=>live(r)&&r.on>day(1),Closed:r=>!live(r),All:()=>true};
-function parse(x){if(!/TP1-|Phone:/i.test(x))return null;const c=TP.decode(x)||{};let phone=get(x,'Phone');if(/^[789]\d{9}$/.test(phone))phone='0'+phone;
- return fix({source:'',persona:'',needs:'',...c,name:get(x,'Name'),phone,area:get(x,'Area')||c.area||'',service:get(x,'Service'),when:get(x,'When'),details:get(x,'Details')||c.details||'',status:'New',worker:'',added:Date.now()})}
+function parse(x){if(!/Phone:/i.test(x))return null;let phone=get(x,'Phone');if(/^[789]\d{9}$/.test(phone))phone='0'+phone;
+ return fix({code:get(x,'Reference'),source:get(x,'Source'),persona:'',needs:'',name:get(x,'Name'),phone,area:get(x,'Area'),service:get(x,'Service'),when:get(x,'When'),details:get(x,'What I need')||get(x,'Details'),status:'New',worker:'',added:Date.now()})}
 const same=(a,b)=>a.code&&b.code?a.code===b.code:a.phone===b.phone&&a.service===b.service&&a.when===b.when;
 function offer(x,manual){const r=parse(x);if(!r){if(manual)note('That is not a customer enquiry.');return}
  if(L.some(o=>same(o,r))){if(manual)note('Already saved.');return}if(!manual&&x===ignored||pop.open)return;
  pending=r;ignored=x;what.textContent=`New enquiry found\n\n${r.name||'No name'} · ${r.phone}\n${r.service}\n${r.area}\n${r.when}`;pop.showModal()}
 yes.onclick=()=>{L.unshift(pending);store();pop.close();tab='Action';note('');show()};no.onclick=()=>pop.close();
-async function clip(manual){try{if(!manual&&(await navigator.permissions.query({name:'clipboard-read'})).state!=='granted')return;offer(await navigator.clipboard.readText(),manual)}catch{if(manual){note('Paste into the box below, then tap Read.');document.querySelector('details').open=true;t.focus()}}}
-paste.onclick=()=>clip(true);addEventListener('focus',()=>clip());document.addEventListener('visibilitychange',()=>document.hidden||clip());
-document.addEventListener('paste',e=>{e.preventDefault();offer(e.clipboardData.getData('text'),true)});
+async function clip(manual){try{offer(await navigator.clipboard.readText(),manual)}catch{if(manual){note('Clipboard access is unavailable. Paste the message into the box below, then tap Read.');document.querySelector('details').open=true;t.focus()}}}
+paste.onclick=()=>clip(true);
 add.onclick=()=>offer(t.value,true);
 const el=(tag,text,p,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;p&&p.append(e);return e};
 function save(name,text,type){const a=el('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
