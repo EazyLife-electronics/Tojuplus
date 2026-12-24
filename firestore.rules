@@ -10,7 +10,15 @@ service cloud.firestore {
 
     match /orders/{orderId} {
       // Public visitors may submit enquiries, but cannot read, list, edit or delete orders.
-      allow create: if request.resource.data.keys().hasAll([
+      allow create: if request.resource.data.keys().hasOnly([
+          'name','phone','area','service','date','time','details','persona','needs','source','status','createdAt'
+        ])
+        && request.resource.data.get('date','').size() <= 10
+        && request.resource.data.get('time','').size() <= 20
+        && request.resource.data.get('details','').size() <= 1000
+        && request.resource.data.get('persona','').size() <= 40
+        && request.resource.data.get('needs','').size() <= 300
+        && request.resource.data.keys().hasAll([
           'name', 'phone', 'area', 'service', 'status', 'source', 'createdAt'
         ])
         && request.resource.data.name is string
