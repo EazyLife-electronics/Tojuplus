@@ -3,7 +3,7 @@
 const A='0123456789ABCDEFGHJKMNPQRSTVWXYZ',K='tojuplus-home';
 const mix=(b,n)=>b.map((v,i)=>v^((K.charCodeAt((i+n)%K.length)+n*7+i*13)&255));
 const sum=b=>b.reduce((a,v)=>(a*31+v)%1024,7);
-const F=['date','via','source','first','campaign','medium','persona','needs'];
+const F=['date','via','source','first','campaign','medium','persona','needs','area','details'];
 function encode(o){
   const raw=F.map(f=>String(f==='first'&&o.first===o.source?'':o[f]||'').replace(/~/g,' ').slice(0,60)).join('~').replace(/~+$/,'');
   const n=Math.floor(Math.random()*32),data=mix([...new TextEncoder().encode(raw)],n);
