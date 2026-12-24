@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>TỌ́JÚPLUS Desk</title>
+<style>body{font:16px/1.5 system-ui;background:#FCF3E3;color:#0B4A32;max-width:640px;margin:auto;padding:16px}textarea{width:100%;height:180px;box-sizing:border-box}button,select{font:inherit;padding:10px 14px;margin:4px 4px 4px 0;border-radius:10px;border:1px solid #0B4A32}article{background:#fff;border-radius:14px;padding:14px;margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}</style>
+<h2>TỌ́JÚPLUS Desk</h2><p>Paste a customer’s WhatsApp message. Records stay in this browser only, so export them often.</p>
+<textarea id="t"></textarea><button id="add">Read and save</button><button id="csv">Export CSV</button><p id="msg" role="status"></p><div id="list"></div>
+<script src="tpcode.js"></script>
+<script>
+const KEY='tp_desk',S=['New','Confirmed','In progress','Done','Cancelled'];let L=[];try{L=JSON.parse(localStorage.getItem(KEY))||[]}catch{}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(L))}catch{msg.textContent='Could not save on this device.'}};
+const get=(s,k)=>((s.match(new RegExp('^\\*?'+k+':\\*?[ \\t]*(.*)$','mi'))||[])[1]||'').trim();
+function show(){list.textContent='';L.forEach((r,i)=>{const a=document.createElement('article');
+ a.textContent=`${r.name||'No name'} · ${r.phone}\n${r.area} · ${r.service}\nWhen: ${r.when}\n${r.details}\nSource: ${r.source||'unknown'} (first: ${r.first||'-'}) ${r.campaign} ${r.medium}\nFrom: ${r.via||'-'} ${r.persona} ${r.needs}\nSent: ${r.date||'-'}\n`;
+ const s=document.createElement('select');S.forEach(x=>s.add(new Option(x)));s.value=r.status;s.onchange=()=>{r.status=s.value;store()};
+ const d=document.createElement('button');d.textContent='Delete';d.onclick=()=>{if(d.textContent==='Delete'){d.textContent='Tap again to delete';return}L.splice(i,1);store();show()};
+ a.append(s,d);list.append(a)})}
+add.onclick=()=>{const x=t.value;if(!x.trim())return;const c=TP.decode(x)||{};
+ if(c.code&&L.some(r=>r.code===c.code)){msg.textContent='Already saved.';return}
+ let phone=get(x,'Phone');if(/^[789]\d{9}$/.test(phone))phone='0'+phone;
+ L.unshift({code:'',date:'',via:'',source:'',first:'',campaign:'',medium:'',persona:'',needs:'',...c,name:get(x,'Name'),phone,area:get(x,'Area'),service:get(x,'Service'),when:get(x,'When'),details:get(x,'Details'),status:'New'});
+ store();show();t.value='';msg.textContent=c.code?'Saved.':'Saved, but no valid code was found.'};
+csv.onclick=()=>{const k=['date','status','name','phone','area','service','when','details','source','first','campaign','medium','via','persona','needs','code'];
+ const q=v=>{v=String(v||'');if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+[k,...L.map(r=>k.map(f=>r[f]))].map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download='tojuplus-enquiries.csv';a.click()};
+show();
+</script>
