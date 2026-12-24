@@ -15,7 +15,7 @@ function show(){list.textContent='';L.forEach((r,i)=>{const a=document.createEle
 add.onclick=()=>{const x=t.value;if(!x.trim())return;const c=TP.decode(x)||{};
  if(c.code&&L.some(r=>r.code===c.code)){msg.textContent='Already saved.';return}
  let phone=get(x,'Phone');if(/^[789]\d{9}$/.test(phone))phone='0'+phone;
- L.unshift({code:'',date:'',via:'',source:'',first:'',campaign:'',medium:'',persona:'',needs:'',...c,name:get(x,'Name'),phone,area:get(x,'Area'),service:get(x,'Service'),when:get(x,'When'),details:get(x,'Details'),status:'New'});
+ L.unshift({code:'',date:'',via:'',source:'',first:'',campaign:'',medium:'',persona:'',needs:'',...c,name:get(x,'Name'),phone,area:get(x,'Area')||c.area||'',service:get(x,'Service'),when:get(x,'When'),details:get(x,'Details')||c.details||'',status:'New'});
  store();show();t.value='';msg.textContent=c.code?'Saved.':'Saved, but no valid code was found.'};
 csv.onclick=()=>{const k=['date','status','name','phone','area','service','when','details','source','first','campaign','medium','via','persona','needs','code'];
  const q=v=>{v=String(v||'');if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
